@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MacthData: Penyajian Data</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; font-weight: 600; }
+        .hidden-section { display: none; }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Table Style for Materi */
+        .materi-table { width: 100%; border-collapse: collapse; margin: 15px 0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .materi-table th, .materi-table td { border: 1px solid #e2e8f0; padding: 12px 16px; text-align: center; }
+        .materi-table th { background-color: #f1f5f9; font-weight: 600; color: #334155; }
+        .materi-table tr:hover { background-color: #f8fafc; }
+
+        /* Card Hover Effects */
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .feature-card:hover .card-icon {
+            transform: scale(1.1);
+        }
+        .card-icon {
+            transition: transform 0.3s ease;
+        }
+
+        /* Animated Background Circles */
+        .bg-circles {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            overflow: hidden; z-index: -1;
+            pointer-events: none;
+        }
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: float 10s infinite ease-in-out alternate;
+        }
+        .circle-1 { width: 350px; height: 350px; background: rgba(59, 130, 246, 0.25); top: -10%; left: -10%; animation-delay: 0s; }
+        .circle-2 { width: 450px; height: 450px; background: rgba(167, 139, 250, 0.2); bottom: -20%; right: -10%; animation-delay: 2s; }
+        .circle-3 { width: 250px; height: 250px; background: rgba(236, 72, 153, 0.15); top: 30%; right: 10%; animation-delay: 4s; }
+        .circle-4 { width: 150px; height: 150px; background: rgba(16, 185, 129, 0.15); bottom: 20%; left: 15%; animation-delay: 1s; }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(-40px) scale(1.1); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Animated Background -->
+    <div class="bg-circles">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+        <div class="circle circle-4"></div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="switchTab('beranda')">
+                    <div class="bg-yellow-500 p-2 rounded-lg mr-3 shadow-sm">
+                        <svg class="h-6 w-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <span class="font-bold text-xl text-gray-900 tracking-tight">MacthData</span>
+                </div>
+                <div class="flex space-x-1 sm:space-x-6 items-center">
+                    <button id="nav-beranda" onclick="switchTab('beranda')" class="px-2 py-5 tab-active transition-colors text-sm sm:text-base">Beranda</button>
+                    <button id="nav-materi" onclick="switchTab('materi')" class="px-2 py-5 text-gray-500 hover:text-blue-600 transition-colors text-sm sm:text-base">Materi</button>
+                    <button id="nav-kuis" onclick="switchTab('form-kuis')" class="px-2 py-5 text-gray-500 hover:text-blue-600 transition-colors text-sm sm:text-base">Kuis</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-8 sm:py-12">
+
+        <!-- SECTION: BERANDA (MAIN MENU) -->
+        <section id="sec-beranda" class="fade-in">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">Belajar Penyajian Data <br class="hidden sm:block"><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Lebih Menyenangkan</span></h1>
+                <p class="text-lg text-gray-500">Pilih menu di bawah ini untuk mulai mempelajari cara mengurutkan, membandingkan, dan menyajikan data, lalu uji kemampuanmu!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Card Materi -->
+                <div onclick="switchTab('materi')" class="feature-card bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500 rounded-2xl p-8 shadow-xl cursor-pointer relative overflow-hidden group border-0">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-20 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="bg-black/10 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 card-icon shadow-inner backdrop-blur-sm">
+                            <svg class="w-8 h-8 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-black mb-3">Materi Pembelajaran</h3>
+                        <p class="text-yellow-900 mb-6 leading-relaxed font-medium">Pelajari konsep dasar penyajian data dalam bentuk tabel, mulai dari mengurutkan hingga membandingkan data dengan mudah.</p>
+                        <div class="flex items-center text-black font-bold group-hover:text-gray-800">
+                            Mulai Belajar 
+                            <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Kuis -->
+                <div onclick="switchTab('form-kuis')" class="feature-card bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 rounded-2xl p-8 shadow-xl cursor-pointer relative overflow-hidden group border-0">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-20 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 card-icon shadow-inner backdrop-blur-sm border border-white/30">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">Kuis Evaluasi</h3>
+                        <p class="text-white mb-6 leading-relaxed opacity-90">Uji pemahamanmu dengan menjawab 15 soal pilihan ganda interaktif dan dapatkan laporan hasil belajarmu secara instan.</p>
+                        <div class="flex items-center text-white font-bold group-hover:text-yellow-200">
+                            Mulai Kuis
+                            <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MATERI -->
+        <section id="sec-materi" class="hidden-section bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12 max-w-4xl mx-auto fade-in">
+            <!-- Tombol Kembali -->
+            <button onclick="switchTab('beranda')" class="mb-6 flex items-center text-gray-500 hover:text-blue-600 transition-colors font-semibold bg-gray-50 hover:bg-blue-50 px-4 py-2 rounded-lg w-fit">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali ke Beranda
+            </button>
+
+            <div class="mb-10 text-center">
+                <span class="bg-blue-100 text-blue-700 text-sm font-bold px-4 py-1.5 rounded-full inline-block mb-4">BAB 5</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Penyajian Data dalam Tabel</h1>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Subbab A -->
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 flex items-center mb-5">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-lg shadow-md">A</span>
+                        Mengurutkan dan Membandingkan Data
+                    </h2>
+                    <p class="mb-4 text-gray-600 leading-relaxed text-lg">Sebelum data disajikan ke dalam tabel, seringkali kita menerima data yang masih acak (belum teratur). Agar lebih mudah dipahami, langkah pertama adalah <strong>mengurutkan data</strong> tersebut, biasanya dari nilai yang paling kecil hingga yang paling besar.</p>
+                    
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-6 mb-6 border border-blue-100 shadow-sm">
+                        <h3 class="font-bold text-blue-900 mb-3 text-lg flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Contoh Mengurutkan Data:
+                        </h3>
+                        <p class="mb-3 text-gray-700">Berikut adalah data nilai ulangan Matematika 10 siswa:</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">70</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">80</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">60</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">90</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">70</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">100</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">80</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">70</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">90</span>
+                            <span class="font-mono bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-md shadow-sm">60</span>
+                        </div>
+                        <p class="mb-2 text-gray-700 font-medium">Jika diurutkan dari yang terkecil:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="font-mono bg-blue-600 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">60</span>
+                            <span class="font-mono bg-blue-600 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">60</span>
+                            <span class="font-mono bg-blue-500 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">70</span>
+                            <span class="font-mono bg-blue-500 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">70</span>
+                            <span class="font-mono bg-blue-500 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">70</span>
+                            <span class="font-mono bg-blue-400 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">80</span>
+                            <span class="font-mono bg-blue-400 text-white px-3 py-1.5 rounded-md shadow-sm font-bold">80</span>
+                            <span class="font-mono bg-blue-300 text-blue-900 px-3 py-1.5 rounded-md shadow-sm font-bold">90</span>
+                            <span class="font-mono bg-blue-300 text-blue-900 px-3 py-1.5 rounded-md shadow-sm font-bold">90</span>
+                            <span class="font-mono bg-blue-200 text-blue-900 px-3 py-1.5 rounded-md shadow-sm font-bold">100</span>
+                        </div>
+                    </div>
+
+                    <p class="mb-4 text-gray-600 leading-relaxed text-lg">Setelah diurutkan, kita dapat dengan mudah <strong>membandingkan data</strong> untuk menemukan berbagai informasi, seperti:</p>
+                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Nilai terendah:</strong> 60</span>
+                            </li>
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Nilai tertinggi:</strong> 100</span>
+                            </li>
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Nilai yang paling banyak muncul (Modus):</strong> 70 (muncul 3 kali)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Selisih nilai tertinggi dan terendah:</strong> 100 - 60 = 40</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="h-px w-full bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+
+                <!-- Subbab B -->
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 flex items-center mb-5">
+                        <span class="bg-indigo-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-lg shadow-md">B</span>
+                        Menyajikan Data dalam Bentuk Tabel
+                    </h2>
+                    <p class="mb-4 text-gray-600 leading-relaxed text-lg">Data yang telah dikumpulkan akan jauh lebih rapi dan mudah dibaca jika disajikan dalam bentuk <strong>tabel frekuensi</strong>. Tabel terdiri dari baris (mendatar) dan kolom (menurun).</p>
+                    <p class="mb-4 text-gray-600 leading-relaxed text-lg">Biasanya tabel frekuensi memiliki 3 kolom utama:</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white border border-gray-200 p-4 rounded-xl shadow-sm flex flex-col items-center text-center">
+                            <div class="bg-indigo-100 text-indigo-700 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mb-3">1</div>
+                            <h4 class="font-bold text-gray-900 mb-2">Nilai / Kategori</h4>
+                            <p class="text-sm text-gray-500">Berisi jenis data yang diurutkan (misal: nilai ujian, tinggi badan).</p>
+                        </div>
+                        <div class="bg-white border border-gray-200 p-4 rounded-xl shadow-sm flex flex-col items-center text-center">
+                            <div class="bg-indigo-100 text-indigo-700 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mb-3">2</div>
+                            <h4 class="font-bold text-gray-900 mb-2">Turus (Tally)</h4>
+                            <p class="text-sm text-gray-500">Berisi garis lurus untuk menghitung kemunculan data satu per satu.</p>
+                        </div>
+                        <div class="bg-white border border-gray-200 p-4 rounded-xl shadow-sm flex flex-col items-center text-center">
+                            <div class="bg-indigo-100 text-indigo-700 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mb-3">3</div>
+                            <h4 class="font-bold text-gray-900 mb-2">Frekuensi</h4>
+                            <p class="text-sm text-gray-500">Berisi angka yang menunjukkan jumlah turus secara numerik.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-indigo-50 to-indigo-100/50 rounded-xl p-6 border border-indigo-100 shadow-sm overflow-x-auto">
+                        <h3 class="font-bold text-indigo-900 mb-3 text-lg flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Contoh Pembuatan Tabel:
+                        </h3>
+                        <p class="mb-4 text-gray-700">Berdasarkan data nilai ulangan di atas, tabel frekuensinya adalah:</p>
+                        <table class="materi-table bg-white">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/3">Nilai Siswa</th>
+                                    <th class="w-1/3">Turus (Tally)</th>
+                                    <th class="w-1/3">Frekuensi (Banyak Siswa)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="font-medium text-gray-900">60</td><td class="text-indigo-600 font-bold tracking-widest">II</td><td>2</td></tr>
+                                <tr><td class="font-medium text-gray-900">70</td><td class="text-indigo-600 font-bold tracking-widest">III</td><td>3</td></tr>
+                                <tr><td class="font-medium text-gray-900">80</td><td class="text-indigo-600 font-bold tracking-widest">II</td><td>2</td></tr>
+                                <tr><td class="font-medium text-gray-900">90</td><td class="text-indigo-600 font-bold tracking-widest">II</td><td>2</td></tr>
+                                <tr><td class="font-medium text-gray-900">100</td><td class="text-indigo-600 font-bold tracking-widest">I</td><td>1</td></tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-indigo-600 text-white font-bold">
+                                    <td colspan="2" class="text-right py-3 pr-6">Jumlah Total</td>
+                                    <td class="py-3">10</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center mt-12">
+                    <button onclick="switchTab('form-kuis')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl flex items-center mx-auto">
+                        Lanjut ke Kuis Evaluasi
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: FORM DATA DIRI KUIS -->
+        <section id="sec-form-kuis" class="hidden-section bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12 max-w-2xl mx-auto fade-in">
+            <!-- Tombol Kembali -->
+            <button onclick="switchTab('beranda')" class="mb-6 flex items-center text-gray-500 hover:text-indigo-600 transition-colors font-semibold bg-gray-50 hover:bg-indigo-50 px-4 py-2 rounded-lg w-fit">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali ke Beranda
+            </button>
+
+            <div class="text-center mb-8">
+                <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </div>
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Persiapan Kuis</h2>
+                <p class="text-gray-500">Isi data diri kamu di bawah ini untuk memulai evaluasi.</p>
+            </div>
+            
+            <div id="error-message" class="hidden bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-6 shadow-sm" role="alert">
+                <div class="flex">
+                    <svg class="h-5 w-5 text-red-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <span class="font-medium">Harap lengkapi semua data diri!</span>
+                </div>
+            </div>
+
+            <form id="userForm" class="space-y-6" onsubmit="event.preventDefault(); startQuiz();">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2 text-sm uppercase tracking-wide" for="nama">Nama Lengkap</label>
+                    <input type="text" id="nama" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" placeholder="Contoh: Fudak WInduko">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2 text-sm uppercase tracking-wide" for="sekolah">Asal Sekolah</label>
+                    <input type="text" id="sekolah" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" placeholder="Contoh: SDN Ngadirejo 03">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2 text-sm uppercase tracking-wide" for="kelas">Kelas</label>
+                    <input type="text" id="kelas" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" placeholder="Contoh: Kelas 5A">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 mt-6 text-lg">
+                    Mulai Kerjakan Soal
+                </button>
+            </form>
+        </section>
+
+        <!-- SECTION: KUIS INTERAKTIF -->
+        <section id="sec-kuis" class="hidden-section bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-10 max-w-3xl mx-auto fade-in relative">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-8 pb-6 border-b border-gray-100 gap-4">
+                <div class="bg-gray-100 px-4 py-2 rounded-lg font-bold text-gray-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span id="quiz-progress">Soal 1 / 15</span>
+                </div>
+                <div class="text-sm bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg font-semibold flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <span id="quiz-student-name">Peserta: -</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+                <div id="progress-bar-fill" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div id="question-container" class="mb-10">
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-900 mb-8 leading-relaxed">Pertanyaan akan muncul di sini...</h3>
+                <div id="options-container" class="space-y-4">
+                    <!-- Options injected by JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-10 pt-6 border-t border-gray-100">
+                <button id="btn-prev" onclick="prevQuestion()" class="flex items-center text-gray-600 hover:text-indigo-600 font-semibold py-2 px-4 rounded-lg transition-colors invisible">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    Sebelumnya
+                </button>
+                <button id="btn-next" onclick="nextQuestion()" class="flex items-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all duration-200 transform hover:scale-105">
+                    Selanjutnya
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+                <button id="btn-submit" onclick="finishQuiz()" class="hidden flex items-center bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all duration-200 transform hover:scale-105">
+                    Selesai & Kumpulkan
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </button>
+            </div>
+            
+            <div id="quiz-warning" class="hidden absolute bottom-6 right-6 bg-red-600 text-white text-sm px-4 py-2 rounded shadow-lg animate-bounce">Silakan pilih jawaban!</div>
+        </section>
+
+        <!-- SECTION: HASIL KUIS -->
+        <section id="sec-hasil" class="hidden-section bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12 max-w-4xl mx-auto fade-in">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mb-6 shadow-inner">
+                    <svg class="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h2 class="text-4xl font-extrabold text-gray-900 mb-2">Luar Biasa!</h2>
+                <p class="text-lg text-gray-600">Kamu telah menyelesaikan kuis dengan baik, <span id="res-nama" class="font-bold text-indigo-600"></span>.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white border border-green-200 rounded-2xl p-6 text-center shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-green-50 rounded-full z-0"></div>
+                    <div class="relative z-10">
+                        <p class="text-green-600 font-bold mb-2 uppercase text-sm tracking-wider">Benar</p>
+                        <p id="res-benar" class="text-5xl font-black text-green-500">0</p>
+                    </div>
+                </div>
+                <div class="bg-white border border-red-200 rounded-2xl p-6 text-center shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-red-50 rounded-full z-0"></div>
+                    <div class="relative z-10">
+                        <p class="text-red-600 font-bold mb-2 uppercase text-sm tracking-wider">Salah</p>
+                        <p id="res-salah" class="text-5xl font-black text-red-500">0</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-indigo-500 to-blue-600 border border-transparent rounded-2xl p-6 text-center shadow-lg transform md:scale-110 relative overflow-hidden text-white">
+                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-white opacity-10 rounded-full z-0"></div>
+                    <div class="relative z-10">
+                        <p class="text-indigo-100 font-bold mb-2 uppercase text-sm tracking-wider">Nilai Akhir</p>
+                        <p id="res-nilai" class="text-6xl font-black">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-6 mb-10">
+                <h3 class="font-bold text-gray-900 mb-4 border-b border-gray-200 pb-3 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                    Rekap Peserta
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-gray-700">
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Nama</p>
+                        <p class="font-bold" id="info-nama"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Sekolah</p>
+                        <p class="font-bold" id="info-sekolah"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Kelas</p>
+                        <p class="font-bold" id="info-kelas"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <button onclick="downloadWord()" class="flex justify-center items-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition-transform transform hover:-translate-y-1">
+                    <svg class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download Hasil (Word)
+                </button>
+                <button onclick="switchTab('beranda')" class="flex justify-center items-center bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 px-8 rounded-xl shadow-sm transition-transform transform hover:-translate-y-1">
+                    <svg class="h-6 w-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Data Struktur
+        const user = { nama: '', sekolah: '', kelas: '' };
+        let currentQuestion = 0;
+        let answers = new Array(15).fill(null);
+        let quizResults = { benar: 0, salah: 0, nilai: 0 };
+
+        // Database Soal (15 Soal)
+        const questions = [
+            { q: "Langkah pertama yang paling tepat dilakukan sebelum memasukkan data acak ke dalam tabel frekuensi adalah...", options: ["Menjumlahkan semua data", "Mengurutkan data", "Mencari rata-rata", "Mewarnai data"], ans: 1 },
+            { q: "Berikut ini adalah data berat badan (dalam kg) 6 siswa: 35, 34, 36, 35, 34, 35. Jika diurutkan dari yang teringan, urutannya adalah...", options: ["34, 35, 36, 34, 35, 35", "36, 35, 35, 35, 34, 34", "34, 34, 35, 35, 35, 36", "35, 35, 35, 34, 34, 36"], ans: 2 },
+            { q: "Manfaat utama dari menyajikan data dalam bentuk tabel adalah...", options: ["Membuat data terlihat lebih banyak", "Data menjadi lebih mudah dibaca dan dipahami", "Menghilangkan data yang tidak penting", "Membuat data sulit ditiru orang lain"], ans: 1 },
+            { q: "Kolom 'Turus' (tally) pada tabel frekuensi berfungsi untuk...", options: ["Menuliskan nama data", "Menuliskan nilai akhir", "Memudahkan proses penghitungan jumlah data", "Membuat tabel terlihat menarik"], ans: 2 },
+            { q: "Dari data umur (tahun): 10, 11, 10, 12, 11, 10. Banyaknya anak yang berumur 10 tahun adalah...", options: ["2 anak", "3 anak", "4 anak", "1 anak"], ans: 1 },
+            { q: "Data ulangan Matematika: 8, 7, 9, 8, 6, 8, 7, 10. Nilai berapakah yang paling banyak diperoleh siswa?", options: ["7", "8", "9", "10"], ans: 1 },
+            { q: "Bagian dari tabel yang posisinya mendatar (dari kiri ke kanan) disebut...", options: ["Kolom", "Baris", "Judul", "Sel"], ans: 1 },
+            { q: "Pada tabel distribusi frekuensi, jumlah seluruh frekuensi di bagian bawah tabel harus sama dengan...", options: ["Nilai data terbesar", "Banyaknya seluruh data yang dikumpulkan", "Jumlah turus dikali dua", "Selisih data terbesar dan terkecil"], ans: 1 },
+            { q: "Jika ada 5 siswa yang menyukai warna Merah, penulisan turus yang lazim (garis vertikal dengan 1 garis coret) bernilai...", options: ["3", "4", "5", "6"], ans: 2 },
+            { q: "Dari data nilai ulangan, nilai tertinggi adalah 95 dan terendah adalah 60. Selisih dari nilai tersebut adalah...", options: ["25", "30", "35", "40"], ans: 2 },
+            { q: "Data: 5, 6, 7, 6, 8, 9, 6. Nilai yang frekuensinya terbanyak (Modus) adalah...", options: ["5", "6", "7", "8"], ans: 1 },
+            { q: "Sebuah tabel menyajikan jumlah siswa di kelas 1 sampai 6. Kelas berapakah yang siswanya berjumlah 30, jika diketahui Kelas 1=28, Kelas 2=30, Kelas 3=29?", options: ["Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4"], ans: 1 },
+            { q: "Siswa kelas 5 berjumlah 30 anak. Jika dari tabel diketahui 12 anak suka IPA, 10 anak suka IPS, dan sisanya suka Matematika. Berapa anak yang suka Matematika?", options: ["6 anak", "8 anak", "10 anak", "12 anak"], ans: 1 },
+            { q: "Tujuan mengurutkan data sebelum dimasukkan ke dalam tabel adalah...", options: ["Agar tidak ada data yang terlewat atau dihitung ganda", "Agar nilai menjadi lebih bagus", "Untuk menghapus data yang kecil", "Agar tabel tidak terlalu panjang"], ans: 0 },
+            { q: "Membandingkan data dari sebuah tabel frekuensi paling mudah dilakukan dengan cara melihat...", options: ["Warna tabel", "Judul tabel", "Angka pada kolom frekuensi", "Lebar baris tabel"], ans: 2 }
+        ];
+
+        // Navigasi Tabs
+        function switchTab(tabId) {
+            // Sembunyikan semua section
+            document.getElementById('sec-beranda').classList.add('hidden-section');
+            document.getElementById('sec-materi').classList.add('hidden-section');
+            document.getElementById('sec-form-kuis').classList.add('hidden-section');
+            document.getElementById('sec-kuis').classList.add('hidden-section');
+            document.getElementById('sec-hasil').classList.add('hidden-section');
+            
+            // Reset Navbar Styling
+            document.getElementById('nav-beranda').className = "px-2 py-5 text-gray-500 hover:text-yellow-600 transition-colors text-sm sm:text-base hover:text-black";
+            document.getElementById('nav-materi').className = "px-2 py-5 text-gray-500 hover:text-yellow-600 transition-colors text-sm sm:text-base";
+            document.getElementById('nav-kuis').className = "px-2 py-5 text-gray-500 hover:text-yellow-600 transition-colors text-sm sm:text-base";
+
+            // Tampilkan section target & Update Navbar
+            if(tabId === 'beranda') {
+                document.getElementById('sec-beranda').classList.remove('hidden-section');
+                document.getElementById('nav-beranda').className = "px-2 py-5 tab-active transition-colors text-sm sm:text-base";
+            } else if(tabId === 'materi') {
+                document.getElementById('sec-materi').classList.remove('hidden-section');
+                document.getElementById('nav-materi').className = "px-2 py-5 tab-active transition-colors text-sm sm:text-base";
+            } else if (tabId === 'form-kuis') {
+                document.getElementById('sec-form-kuis').classList.remove('hidden-section');
+                document.getElementById('nav-kuis').className = "px-2 py-5 tab-active transition-colors text-sm sm:text-base";
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mulai Kuis
+        function startQuiz() {
+            const nama = document.getElementById('nama').value.trim();
+            const sekolah = document.getElementById('sekolah').value.trim();
+            const kelas = document.getElementById('kelas').value.trim();
+            const errorMsg = document.getElementById('error-message');
+
+            if(!nama || !sekolah || !kelas) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            errorMsg.classList.add('hidden');
+
+            user.nama = nama;
+            user.sekolah = sekolah;
+            user.kelas = kelas;
+
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            
+            document.getElementById('quiz-student-name').textContent = `${user.nama} (${user.kelas})`;
+            
+            document.getElementById('sec-form-kuis').classList.add('hidden-section');
+            document.getElementById('sec-kuis').classList.remove('hidden-section');
+            
+            renderQuestion();
+        }
+
+        // Update Progress Bar
+        function updateProgressBar() {
+            const percentage = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${percentage}%`;
+        }
+
+        // Tampilkan Soal
+        function renderQuestion() {
+            const qData = questions[currentQuestion];
+            document.getElementById('quiz-progress').textContent = `Soal ${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('question-text').textContent = `${currentQuestion + 1}. ${qData.q}`;
+            updateProgressBar();
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            document.getElementById('quiz-warning').classList.add('hidden');
+
+            qData.options.forEach((opt, index) => {
+                const isSelected = answers[currentQuestion] === index;
+                const optDiv = document.createElement('div');
+                optDiv.className = `p-5 border-2 rounded-xl cursor-pointer transition-all duration-200 flex items-center ${isSelected ? 'border-yellow-500 bg-yellow-50 ring-2 ring-yellow-200' : 'border-gray-200 bg-white hover:border-yellow-400 hover:bg-gray-50'}`;
+                optDiv.onclick = () => selectOption(index);
+                
+                const labelArr = ['A', 'B', 'C', 'D'];
+                optDiv.innerHTML = `
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold mr-4 flex-shrink-0 transition-colors ${isSelected ? 'bg-yellow-500 text-black' : 'bg-gray-100 text-gray-600'}">${labelArr[index]}</div>
+                    <div class="text-gray-800 text-lg">${opt}</div>
+                `;
+                optionsContainer.appendChild(optDiv);
+            });
+
+            // Tombol Kontrol
+            document.getElementById('btn-prev').style.visibility = currentQuestion > 0 ? 'visible' : 'hidden';
+            
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+        }
+
+        // Pilih Jawaban
+        function selectOption(index) {
+            answers[currentQuestion] = index;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if(answers[currentQuestion] === null) {
+                const warning = document.getElementById('quiz-warning');
+                warning.classList.remove('hidden');
+                setTimeout(() => warning.classList.add('hidden'), 3000);
+                return;
+            }
+            if(currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        // Selesaikan Kuis & Hitung Nilai
+        function finishQuiz() {
+            if(answers[currentQuestion] === null) {
+                const warning = document.getElementById('quiz-warning');
+                warning.classList.remove('hidden');
+                setTimeout(() => warning.classList.add('hidden'), 3000);
+                return;
+            }
+
+            let benar = 0;
+            let salah = 0;
+
+            answers.forEach((ans, idx) => {
+                if(ans === questions[idx].ans) {
+                    benar++;
+                } else {
+                    salah++;
+                }
+            });
+
+            let rawNilai = (benar * 20) / 3;
+            let formattedNilai = Number.isInteger(rawNilai) ? rawNilai : parseFloat(rawNilai.toFixed(2));
+
+            quizResults = { benar, salah, nilai: formattedNilai };
+
+            document.getElementById('res-nama').textContent = user.nama;
+            document.getElementById('info-nama').textContent = user.nama;
+            document.getElementById('info-sekolah').textContent = user.sekolah;
+            document.getElementById('info-kelas').textContent = user.kelas;
+            
+            document.getElementById('res-benar').textContent = benar;
+            document.getElementById('res-salah').textContent = salah;
+            document.getElementById('res-nilai').textContent = formattedNilai;
+
+            document.getElementById('sec-kuis').classList.add('hidden-section');
+            document.getElementById('sec-hasil').classList.remove('hidden-section');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Fitur Download Word Document
+        function downloadWord() {
+            let rincianHTML = '';
+            questions.forEach((q, idx) => {
+                const userAnsIndex = answers[idx];
+                const correctAnsIndex = q.ans;
+                const isCorrect = userAnsIndex === correctAnsIndex;
+                const statusText = isCorrect ? '<span style="color:green">Benar</span>' : '<span style="color:red">Salah</span>';
+                
+                const userText = userAnsIndex !== null ? q.options[userAnsIndex] : 'Tidak dijawab';
+                const correctText = q.options[correctAnsIndex];
+
+                rincianHTML += `
+                    <tr>
+                        <td align="center">${idx + 1}</td>
+                        <td>${q.q}</td>
+                        <td>${userText}</td>
+                        <td>${correctText}</td>
+                        <td align="center"><strong>${statusText}</strong></td>
+                    </tr>
+                `;
+            });
+
+            const htmlContent = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+                <meta charset='utf-8'>
+                <title>Hasil Kuis</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 11pt; }
+                    table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+                    th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; }
+                    h2, h3 { color: #2c3e50; }
+                </style>
+            </head>
+            <body>
+                <h2 align="center">Laporan Hasil Evaluasi Pembelajaran</h2>
+                <h3 align="center">Materi: Penyajian Data dalam Tabel</h3>
+                <hr>
+                
+                <h3>A. Data Peserta</h3>
+                <table>
+                    <tr><th width="30%">Nama Lengkap</th><td>${user.nama}</td></tr>
+                    <tr><th>Asal Sekolah</th><td>${user.sekolah}</td></tr>
+                    <tr><th>Kelas</th><td>${user.kelas}</td></tr>
+                </table>
+
+                <h3>B. Rekapitulasi Nilai</h3>
+                <table>
+                    <tr>
+                        <th style="text-align:center">Jawaban Benar</th>
+                        <th style="text-align:center">Jawaban Salah</th>
+                        <th style="text-align:center">Nilai Akhir (Rumus: Benar x 20 / 3)</th>
+                    </tr>
+                    <tr>
+                        <td align="center" style="font-size:14pt; color:green;"><b>${quizResults.benar}</b></td>
+                        <td align="center" style="font-size:14pt; color:red;"><b>${quizResults.salah}</b></td>
+                        <td align="center" style="font-size:16pt; color:blue;"><b>${quizResults.nilai}</b></td>
+                    </tr>
+                </table>
+
+                <h3>C. Rincian Jawaban</h3>
+                <table>
+                    <tr>
+                        <th width="5%" style="text-align:center">No</th>
+                        <th width="40%">Pertanyaan</th>
+                        <th width="20%">Jawaban Kamu</th>
+                        <th width="20%">Kunci Jawaban</th>
+                        <th width="15%" style="text-align:center">Status</th>
+                    </tr>
+                    ${rincianHTML}
+                </table>
+                <br>
+                <p style="font-size:9pt; color:#666; text-align:center;">Dihasilkan secara otomatis oleh Sistem Media Pembelajaran MacthData</p>
+            </body>
+            </html>
+            `;
+
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            const fileNameName = user.nama.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'siswa';
+            link.download = `Hasil_Kuis_${fileNameName}.doc`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Set Default ke Beranda
+        window.onload = () => {
+            switchTab('beranda');
+        };
+
+    </script>
+</body>
+</html>
